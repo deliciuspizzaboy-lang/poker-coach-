@@ -123,13 +123,13 @@ for(let i=12;i>=0;i--)for(let j=i;j>=0;j--){if(i===j){const cb=[];for(let a=0;a<
 let ORD=[];
 function srng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function rankClasses(){const R=srng(7),N=400;CL.forEach(k=>{const h=k.c[0];let w=0;for(let i=0;i<N;i++){const u=new Uint8Array(52);u[h[0]]=1;u[h[1]]=1;const d=[];while(d.length<7){const c=(R()*52)|0;if(!u[c]){u[c]=1;d.push(c);}}const b=d.slice(2),a=ev([h[0],h[1]].concat(b)),x=ev([d[0],d[1]].concat(b));w+=a>x?1:a===x?.5:0;}k.e=w/N;});ORD=CL.slice().sort((x,y)=>y.e-x.e);}
-function top(pct){const tg=1326*pct/100;let n=0;const o=[];for(const k of ORD){if(n>=tg)break;for(const c of k.c)o.push(c);n+=k.c.length;}return o;}
+function topR(pct){const tg=1326*pct/100;let n=0;const o=[];for(const k of ORD){if(n>=tg)break;for(const c of k.c)o.push(c);n+=k.c.length;}return o;}
 function eqR(h,rng,board,N){const u0=new Uint8Array(52);h.concat(board).forEach(c=>{u0[c]=1;});const live=rng.filter(v=>!u0[v[0]]&&!u0[v[1]]);if(!live.length)return{e:0,l:0};let w=0;
 for(let i=0;i<N;i++){const v=live[(Math.random()*live.length)|0],u=u0.slice();u[v[0]]=1;u[v[1]]=1;const b=board.slice();while(b.length<5){const c=(Math.random()*52)|0;if(!u[c]){u[c]=1;b.push(c);}}const a=ev(h.concat(b)),x=ev([v[0],v[1]].concat(b));w+=a>x?1:a===x?.5:0;}return{e:w/N,l:live.length};}
 function genA(fm){let n,hp,s,D;if(fm==="MTT"){n=9;hp=pick(["UTG","UTG+1","MP","LJ","HJ","CO","BTN","SB"]);s=rs(4,15);D=2.5;}else{n=Math.random()<.6?3:2;hp=n===3?pick(["BTN","SB"]):"SB";s=rs(n===2?3:4,15);D=1.5;}
 const ord=P[n],hi=ord.indexOf(hp),beh=ord.slice(hi+1),h=deal(2),p=hp==="SB"?.5:0;let P0=1,evc=0,pcl=0,eqs=0;const v={},rl=[];
 beh.forEach(pos=>{let b;if(n===9)b=(pos==="BB"?8+220/s:pos==="SB"?5+140/s:4+110/s)*(.7+.3*hi/7);else if(n===3)b=pos==="BB"?8+250/s:6+180/s;else b=10+300/s;const pct=Math.round(Math.max(3,Math.min(90,b)));
-const r=eqR(h,top(pct),[],1200),ce=r.l/1225,pi=P0*ce,vb=pos==="SB"?.5:pos==="BB"?1:0,dead=D-p-vb;evc+=pi*r.e*(2*s+dead);pcl+=pi;eqs+=pi*r.e;P0*=1-ce;rl.push(pos+" "+pct+"%");
+const r=eqR(h,topR(pct),[],1200),ce=r.l/1225,pi=P0*ce,vb=pos==="SB"?.5:pos==="BB"?1:0,dead=D-p-vb;evc+=pi*r.e*(2*s+dead);pcl+=pi;eqs+=pi*r.e;P0*=1-ce;rl.push(pos+" "+pct+"%");
 const vs=s+Math.round(Math.random()*30);v[pos]=[Math.round((vs-vb-(n===9&&pos==="BB"?1:0))*10)/10,vb,""];});
 const dl=P0*(s-p+D)+evc-(s-p),best=dl>0?1:0,mg=Math.abs(dl)<.12;
 return{f:fm,st:"Preflop",n:n,h:hp,hs:s-p,hb:p,hc:cstr(h[0])+cstr(h[1]),v:v,pot:D,lv:(n===9?"MTT 9-max · ante BB":n===3?"Spin 3-max":"Spin heads-up")+" · push/fold · stack "+fmt(s)+" bb",
@@ -137,7 +137,7 @@ ctx:"Foldano fino a te in "+hp+". Hai "+fmt(s)+" bb e giochi in modalità push/f
 e:"Ipotesi sui range di call: "+rl.join(", ")+" delle mani migliori. Tutti foldano circa il "+pc(P0)+"% delle volte (con i tuoi blocker) e in quel caso vinci "+fmt(D-p)+" bb. Quando vieni chiamato la tua equity media è del "+(pcl>0?pc(eqs/pcl):0)+"%. EV del jam rispetto al fold: "+sg(dl)+" bb. "+(mg?"Spot al limite: le due scelte quasi si equivalgono, decide la lettura sugli avversari.":best?"Fold equity e dead money rendono il jam profittevole anche quando, se chiamato, sei spesso sfavorito.":"Con questi giocatori ancora da parlare è troppo probabile che qualcuno abbia una mano migliore: la fold equity non basta.")};}
 function genB(fm){const B9={UTG:10,"UTG+1":11,MP:13,LJ:15,HJ:18,CO:23,BTN:32,SB:45};let n,jp,bs,dead;const s=rs(6,20);
 if(fm==="MTT"){n=9;jp=pick(Object.keys(B9));bs=B9[jp];dead=(jp==="SB"?0:.5)+1;}else{n=Math.random()<.6?3:2;jp=n===3?pick(["BTN","SB"]):"SB";bs=n===2?62:jp==="BTN"?35:50;dead=jp==="BTN"?.5:0;}
-const pct=Math.round(Math.max(4,Math.min(85,bs*Math.pow(10/s,.8)))),h=deal(2),r=eqR(h,top(pct),[],2500),tc=s-1,F=2*s+dead,dl=r.e*F-tc,best=dl>0?1:0,mg=Math.abs(dl)<.12,hs=s+Math.round(Math.random()*12),v={};v[jp]=[0,s,"All-in"];
+const pct=Math.round(Math.max(4,Math.min(85,bs*Math.pow(10/s,.8)))),h=deal(2),r=eqR(h,topR(pct),[],2500),tc=s-1,F=2*s+dead,dl=r.e*F-tc,best=dl>0?1:0,mg=Math.abs(dl)<.12,hs=s+Math.round(Math.random()*12),v={};v[jp]=[0,s,"All-in"];
 const ar=art(jp);
 return{f:fm,st:"Preflop",n:n,h:"BB",hs:hs-1-(n===9?1:0),hb:1,hc:cstr(h[0])+cstr(h[1]),v:v,pot:s+1+dead,lv:(n===9?"MTT 9-max · ante BB":n===3?"Spin 3-max":"Spin heads-up")+" · call vs jam · effettivo "+fmt(s)+" bb",
 ctx:(n===2?"Heads-up. ":"")+ar.charAt(0).toUpperCase()+ar.slice(1)+" va all-in per "+fmt(s)+" bb"+(n===2?"":", gli altri foldano")+". Sei in BB.",q:"Call o fold con "+ctxt(h[0])+ctxt(h[1])+" ("+hl(h[0],h[1])+")?",o:["Fold","Call "+fmt(tc)+" bb"],a:best,alt:mg?[1-best]:[],t:"Call vs jam",
